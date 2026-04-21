@@ -1,0 +1,9 @@
+# Salesforce
+.sf/
+.sfdx/
+
+# Claude
+.claude/
+
+# OS
+.DS_Store
