@@ -1,97 +1,77 @@
 <template>
-    <div class="slds-page-header slds-page-header_joined slds-page-header_bleed slds-page-header_object-home slds-shrink-none">
-        <!-- First row: icon + breadcrumb/title + actions -->
-        <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-has-flexi-truncate firstHeaderRow">
-                <div class="slds-media slds-no-space slds-grow">
-                    <div class="slds-media__figure" aria-hidden="true">
-                        <span class="icon-container">
-                            <lightning-icon icon-name="standard:decision_matrix_definition" size="medium"></lightning-icon>
-                        </span>
-                    </div>
-                    <div class="slds-media__body slds-align-middle">
-                        <div class="slds-breadcrumb slds-list_horizontal slds-wrap">
-                            <div class="slds-breadcrumb__item slds-line-height_reset">
-                                <h1 class="slds-p-right_x-small">Lookup Tables</h1>
+    <!-- Prototype Bar (floating) -->
+    <c-prototype-bar></c-prototype-bar>
+
+    <!-- View picker + controls -->
+    <div class="slds-grid slds-wrap slds-grid_vertical-align-start slds-p-bottom_x-small slds-p-top_small">
+        <div class="slds-col slds-grow">
+            <div class="slds-grid slds-grid_vertical">
+                <div class="slds-col">
+                    <div class="slds-dropdown-trigger slds-dropdown-trigger_click view-picker-container" data-open={showViewMenu}>
+                        <button class="slds-button slds-button_reset view-picker-button" aria-haspopup="listbox" aria-expanded={showViewMenu} onclick={toggleViewMenu}>
+                            <h2 class="slds-truncate">
+                                <span class="view-picker-label">{selectedViewLabel}</span>
+                                <lightning-icon icon-name="utility:down" size="xx-small" class="slds-m-left_xx-small slds-current-color"></lightning-icon>
+                            </h2>
+                        </button>
+                        <template if:true={showViewMenu}>
+                            <div class="slds-dropdown slds-dropdown_left slds-dropdown_length-7" role="listbox">
+                                <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                    <template for:each={listViews} for:item="view">
+                                        <li key={view.value} role="presentation" class="slds-listbox__item">
+                                            <div class="slds-media slds-listbox__option slds-listbox__option_plain slds-media_small" role="option" data-value={view.value} onclick={handleViewSelect} aria-selected={view.selected}>
+                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                    <template if:true={view.selected}>
+                                                        <lightning-icon icon-name="utility:check" size="x-small" alternative-text="Selected"></lightning-icon>
+                                                    </template>
+                                                </span>
+                                                <span class="slds-media__body">
+                                                    <span class="slds-truncate" title={view.label}>{view.label}</span>
+                                                </span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
                             </div>
-                        </div>
-                        <div class="slds-grid slds-wrap">
-                            <div class="slds-dropdown-trigger slds-dropdown-trigger_click view-picker-container" data-open={showViewMenu}>
-                                <button class="slds-button slds-button_reset view-picker-button" aria-haspopup="listbox" aria-expanded={showViewMenu} onclick={toggleViewMenu}>
-                                    <h1 class="slds-page-header__title slds-truncate">
-                                        <span class="slds-assistive-text">Lookup Tables</span>
-                                        <span class="view-picker-label">{selectedViewLabel}</span>
-                                        <lightning-icon icon-name="utility:down" size="xx-small" class="slds-m-left_xx-small slds-current-color"></lightning-icon>
-                                    </h1>
-                                </button>
-                                <template if:true={showViewMenu}>
-                                    <div class="slds-dropdown slds-dropdown_left slds-dropdown_length-7" role="listbox">
-                                        <ul class="slds-listbox slds-listbox_vertical" role="presentation">
-                                            <template for:each={listViews} for:item="view">
-                                                <li key={view.value} role="presentation" class="slds-listbox__item">
-                                                    <div class="slds-media slds-listbox__option slds-listbox__option_plain slds-media_small" role="option" data-value={view.value} onclick={handleViewSelect} aria-selected={view.selected}>
-                                                        <span class="slds-media__figure slds-listbox__option-icon">
-                                                            <template if:true={view.selected}>
-                                                                <lightning-icon icon-name="utility:check" size="x-small" alternative-text="Selected"></lightning-icon>
-                                                            </template>
-                                                        </span>
-                                                        <span class="slds-media__body">
-                                                            <span class="slds-truncate" title={view.label}>{view.label}</span>
-                                                        </span>
-                                                    </div>
-                                                </li>
-                                            </template>
-                                        </ul>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
+                        </template>
                     </div>
                 </div>
-            </div>
-            <div class="slds-align_absolute-center">
-                <div class="slds-col slds-no-flex slds-grid slds-align-top slds-p-bottom_xx-small">
-                    <ul class="slds-button-group-list">
-                        <li>
-                            <lightning-button label="New" variant="neutral"></lightning-button>
-                        </li>
-                    </ul>
+                <div class="slds-col slds-m-top_xx-small">
+                    <span class="slds-text-body_small slds-text-color_weak">{subtitle} &bull; Updated a few seconds ago</span>
                 </div>
             </div>
         </div>
-
-        <!-- Second row: count + search + action icons -->
-        <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-align-bottom">
-                <p class="slds-text-body_small">{subtitle} &bull; Updated a few seconds ago</p>
+        <div class="slds-col slds-no-flex slds-grid slds-grid_vertical-align-center slds-gutters_xx-small">
+            <div class="slds-col">
+                <lightning-input
+                    type="search"
+                    variant="label-hidden"
+                    placeholder="Search this list..."
+                    onchange={handleSearch}
+                    class="search-input">
+                </lightning-input>
             </div>
-            <div class="slds-col slds-no-flex slds-grid slds-align-center slds-shrink">
-                <div class="slds-m-left_large slds-is-relative">
-                    <lightning-input
-                        type="search"
-                        variant="label-hidden"
-                        placeholder="Search this list..."
-                        onchange={handleSearch}
-                        class="search-input">
-                    </lightning-input>
+            <div class="slds-col slds-no-flex">
+                <div class="slds-grid slds-gutters_xx-small">
+                    <div class="slds-col">
+                        <lightning-button-icon icon-name="utility:settings" variant="border-filled" alternative-text="List View Controls" size="medium"></lightning-button-icon>
+                    </div>
+                    <div class="slds-col">
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh} size="medium"></lightning-button-icon>
+                    </div>
+                    <div class="slds-col">
+                        <lightning-button-icon icon-name="utility:sort" variant="border-filled" alternative-text="Sort" size="medium"></lightning-button-icon>
+                    </div>
+                    <div class="slds-col">
+                        <lightning-button-group>
+                            <lightning-button-icon icon-name="utility:chart" variant="border-filled" alternative-text="Charts" size="medium"></lightning-button-icon>
+                            <lightning-button-icon icon-name="utility:filterList" variant="border-filled" alternative-text="Filters" size="medium"></lightning-button-icon>
+                        </lightning-button-group>
+                    </div>
                 </div>
             </div>
-            <div class="slds-wrap slds-grid slds-align-center">
-                <div class="slds-m-left_xx-small">
-                    <lightning-button-icon icon-name="utility:settings" variant="border-filled" alternative-text="List View Controls" size="medium"></lightning-button-icon>
-                </div>
-                <div class="slds-m-left_xx-small">
-                    <lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh" onclick={handleRefresh} size="medium"></lightning-button-icon>
-                </div>
-                <div class="slds-m-left_xx-small">
-                    <lightning-button-icon icon-name="utility:sort" variant="border-filled" alternative-text="Sort" size="medium"></lightning-button-icon>
-                </div>
-                <div class="slds-m-left_xx-small">
-                    <lightning-button-group>
-                        <lightning-button-icon icon-name="utility:chart" variant="border-filled" alternative-text="Charts" size="medium"></lightning-button-icon>
-                        <lightning-button-icon icon-name="utility:filterList" variant="border-filled" alternative-text="Filters" size="medium"></lightning-button-icon>
-                    </lightning-button-group>
-                </div>
+            <div class="slds-col slds-no-flex slds-m-left_xx-small">
+                <lightning-button label="New" variant="neutral"></lightning-button>
             </div>
         </div>
     </div>

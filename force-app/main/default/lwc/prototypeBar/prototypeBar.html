@@ -1,0 +1,77 @@
+<template>
+    <div class="bar-container slds-grid slds-grid_vertical-align-center slds-p-horizontal_small slds-p-vertical_xx-small">
+        <div class="slds-col slds-no-flex drag-handle" onmousedown={handleDragStart}>
+            <lightning-icon icon-name="utility:drag_and_drop" size="xx-small" alternative-text="Drag"></lightning-icon>
+        </div>
+        <div class="slds-col slds-no-flex bar-title slds-m-right_x-small">Prototype Controller</div>
+
+        <template if:false={isCollapsed}>
+            <div class="slds-col slds-no-flex divider"></div>
+
+            <!-- Toggles -->
+            <div class="slds-col slds-no-flex toggle-group slds-m-horizontal_xx-small">
+                <lightning-input
+                    type="toggle"
+                    label="Status Icons"
+                    checked={showStatusIcons}
+                    onchange={handleStatusIconsToggle}
+                    variant="label-hidden"
+                    message-toggle-active=""
+                    message-toggle-inactive=""
+                    class="compact-toggle">
+                </lightning-input>
+                <span class="toggle-label">Status</span>
+            </div>
+            <div class="slds-col slds-no-flex toggle-group slds-m-horizontal_xx-small">
+                <lightning-input
+                    type="toggle"
+                    label="Activity Icons"
+                    checked={showActivityIcons}
+                    onchange={handleActivityIconsToggle}
+                    variant="label-hidden"
+                    message-toggle-active=""
+                    message-toggle-inactive=""
+                    class="compact-toggle">
+                </lightning-input>
+                <span class="toggle-label">Activity</span>
+            </div>
+
+            <div class="slds-col slds-no-flex divider"></div>
+
+            <!-- State pills -->
+            <div class="slds-col slds-no-flex state-group slds-grid">
+                <template for:each={stateButtons} for:item="btn">
+                    <div class="slds-col slds-no-flex" key={btn.value}>
+                        <button class={btn.className} data-value={btn.value} onclick={handleStateClick}>{btn.label}</button>
+                    </div>
+                </template>
+            </div>
+
+            <div class="slds-col slds-no-flex divider"></div>
+
+            <!-- Reset -->
+            <div class="slds-col slds-no-flex">
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Reset"
+                    title="Reset"
+                    variant="border-filled"
+                    size="small"
+                    onclick={handleReset}>
+                </lightning-button-icon>
+            </div>
+        </template>
+
+        <!-- Collapse/Expand -->
+        <div class="slds-col slds-no-flex slds-m-left_xx-small">
+            <lightning-button-icon
+                icon-name={collapseIcon}
+                alternative-text={collapseTitle}
+                title={collapseTitle}
+                variant="border-filled"
+                size="small"
+                onclick={handleCollapse}>
+            </lightning-button-icon>
+        </div>
+    </div>
+</template>

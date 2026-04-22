@@ -2,23 +2,6 @@
     display: block;
 }
 
-.icon-container {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.25rem;
-    background-color: #5867E8;
-    margin-right: 0.75rem;
-    overflow: hidden;
-}
-
-.icon-container lightning-icon {
-    --slds-c-icon-color-foreground-default: #fff;
-    --slds-c-icon-color-background: transparent;
-}
-
 .search-input {
     width: 220px;
 }

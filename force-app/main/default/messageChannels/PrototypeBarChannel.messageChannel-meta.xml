@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>Prototype Bar Channel</masterLabel>
+    <isExposed>true</isExposed>
+    <description>Channel for the prototype bar to send settings to LWC components.</description>
+    <lightningMessageFields>
+        <fieldName>showStatusIcons</fieldName>
+        <description>Toggle status column icons</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>showActivityIcons</fieldName>
+        <description>Toggle activity column icons</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>simulateError</fieldName>
+        <description>Simulate an error state</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>simulateLoading</fieldName>
+        <description>Simulate a loading state</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>simulateEmpty</fieldName>
+        <description>Simulate an empty state</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>coloredCells</fieldName>
+        <description>Toggle colored status cells</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>rowCount</fieldName>
+        <description>Number of rows to display</description>
+    </lightningMessageFields>
+</LightningMessageChannel>

@@ -1,6 +1,8 @@
 import { LightningElement } from 'lwc';
+import { subscribe, createMessageContext } from 'lightning/messageService';
+import PROTOTYPE_BAR_CHANNEL from '@salesforce/messageChannel/PrototypeBarChannel__c';
 
-const COLUMNS = [
+const COLUMNS_BASE = [
     {
         label: 'Name',
         fieldName: 'recordUrl',
@@ -13,12 +15,7 @@ const COLUMNS = [
     {
         label: 'Status',
         fieldName: 'status',
-        sortable: true,
-        cellAttributes: {
-            iconName: { fieldName: 'statusIcon' },
-            iconPosition: 'left',
-            iconAlternativeText: { fieldName: 'status' }
-        }
+        sortable: true
     },
     {
         label: 'Last Refresh',
@@ -30,14 +27,21 @@ const COLUMNS = [
     {
         label: 'Current Activity',
         fieldName: 'currentActivity',
-        sortable: true,
-        cellAttributes: {
-            iconName: { fieldName: 'activityIcon' },
-            iconPosition: 'left',
-            iconAlternativeText: { fieldName: 'currentActivity' }
-        }
+        sortable: true
     }
 ];
+
+const STATUS_CELL_ATTRS = {
+    iconName: { fieldName: 'statusIcon' },
+    iconPosition: 'left',
+    iconAlternativeText: { fieldName: 'status' }
+};
+
+const ACTIVITY_CELL_ATTRS = {
+    iconName: { fieldName: 'activityIcon' },
+    iconPosition: 'left',
+    iconAlternativeText: { fieldName: 'currentActivity' }
+};
 
 const DUMMY_DATA = [
     { id: '1', name: 'Auto Insurance Premium', usageType: 'Decision Table', dataSource: 'CSV Upload', status: 'Active', lastRefresh: '2026-04-20T14:30:00.000Z', currentActivity: 'Refresh Complete', recordUrl: '#' },
@@ -77,7 +81,7 @@ const LIST_VIEWS = [
 ];
 
 export default class LookupTableListView extends LightningElement {
-    columns = COLUMNS;
+    columns = COLUMNS_BASE;
     tableData = [];
     filteredData = [];
     isLoading = true;
@@ -88,7 +92,18 @@ export default class LookupTableListView extends LightningElement {
     selectedView = 'all';
     showViewMenu = false;
 
+    // Prototype bar settings
+    _showStatusIcons = true;
+    _showActivityIcons = true;
+    _simulateError = false;
+    _simulateLoading = false;
+    _simulateEmpty = false;
+
+    context = createMessageContext();
+
     connectedCallback() {
+        this._subscribeToChannel();
+        this._rebuildColumns();
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         setTimeout(() => {
             this.tableData = DUMMY_DATA.map(row => ({
@@ -99,6 +114,71 @@ export default class LookupTableListView extends LightningElement {
             this.applyFilter();
             this.isLoading = false;
         }, 500);
+    }
+
+    _subscribeToChannel() {
+        subscribe(this.context, PROTOTYPE_BAR_CHANNEL, (message) => {
+            this._handlePrototypeMessage(message);
+        });
+    }
+
+    _handlePrototypeMessage(message) {
+        this._showStatusIcons = message.showStatusIcons;
+        this._showActivityIcons = message.showActivityIcons;
+        this._simulateError = message.simulateError;
+        this._simulateLoading = message.simulateLoading;
+        this._simulateEmpty = message.simulateEmpty;
+
+        this._rebuildColumns();
+
+        if (this._simulateLoading) {
+            this.isLoading = true;
+            return;
+        }
+        this.isLoading = false;
+
+        if (this._simulateError === 'all_errors') {
+            this.tableData = DUMMY_DATA.map(row => ({
+                ...row,
+                status: 'Inactive',
+                currentActivity: 'Refresh Failed',
+                statusIcon: this._showStatusIcons ? STATUS_ICONS['Inactive'] : '',
+                activityIcon: this._showActivityIcons ? ACTIVITY_ICONS['Refresh Failed'] : ''
+            }));
+        } else if (this._simulateError === 'mixed_errors') {
+            this.tableData = DUMMY_DATA.map((row, idx) => {
+                const hasError = idx % 3 === 0;
+                const status = hasError ? 'Inactive' : row.status;
+                const activity = hasError ? 'Refresh Failed' : row.currentActivity;
+                return {
+                    ...row,
+                    status,
+                    currentActivity: activity,
+                    statusIcon: this._showStatusIcons ? (STATUS_ICONS[status] || '') : '',
+                    activityIcon: this._showActivityIcons ? (ACTIVITY_ICONS[activity] || '') : ''
+                };
+            });
+        } else {
+            this.tableData = DUMMY_DATA.map(row => ({
+                ...row,
+                statusIcon: this._showStatusIcons ? (STATUS_ICONS[row.status] || '') : '',
+                activityIcon: this._showActivityIcons ? (ACTIVITY_ICONS[row.currentActivity] || '') : ''
+            }));
+        }
+
+        this.applyFilter();
+    }
+
+    _rebuildColumns() {
+        this.columns = COLUMNS_BASE.map(col => {
+            if (col.fieldName === 'status' && this._showStatusIcons) {
+                return { ...col, cellAttributes: STATUS_CELL_ATTRS };
+            }
+            if (col.fieldName === 'currentActivity' && this._showActivityIcons) {
+                return { ...col, cellAttributes: ACTIVITY_CELL_ATTRS };
+            }
+            return { ...col };
+        });
     }
 
     get selectedViewLabel() {
@@ -131,6 +211,13 @@ export default class LookupTableListView extends LightningElement {
 
     applyFilter() {
         let data = [...this.tableData];
+
+        // Simulate empty state
+        if (this._simulateEmpty) {
+            this.filteredData = [];
+            this.totalCount = 0;
+            return;
+        }
 
         switch (this.selectedView) {
             case 'decision_tables':
