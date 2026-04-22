@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Profile xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities>
+        <application>Lookup_table_Sanbox_264</application>
+        <default>true</default>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <tabVisibilities>
+        <tab>All_Lookup_Tables</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+</Profile>
